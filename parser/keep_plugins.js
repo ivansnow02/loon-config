@@ -43,6 +43,66 @@ function pluginUrl(line) {
   return text.split(",")[0].trim();
 }
 
+const RESOURCE_PARSER_LINE =
+  "resource-parser = https://raw.githubusercontent.com/ivansnow02/loon-config/main/parser/keep_plugins.js";
+
+function ensureResourceParser(lines) {
+  let generalStart = lines.findIndex(
+    line => /^\s*\[General\]\s*$/i.test(line)
+  );
+
+  if (generalStart === -1) {
+    while (
+      lines.length &&
+      lines[lines.length - 1].trim() === ""
+    ) {
+      lines.pop();
+    }
+
+    lines.push(
+      "",
+      "[General]",
+      RESOURCE_PARSER_LINE
+    );
+
+    return;
+  }
+
+  let generalEnd = lines.length;
+
+  for (
+    let i = generalStart + 1;
+    i < lines.length;
+    i++
+  ) {
+    if (/^\s*\[[^\]]+\]\s*$/.test(lines[i])) {
+      generalEnd = i;
+      break;
+    }
+  }
+
+  let resourceParserFound = false;
+
+  for (
+    let i = generalStart + 1;
+    i < generalEnd;
+    i++
+  ) {
+    if (/^\s*resource-parser\s*=/i.test(lines[i])) {
+      lines[i] = RESOURCE_PARSER_LINE;
+      resourceParserFound = true;
+    }
+  }
+
+  if (!resourceParserFound) {
+    lines.splice(
+      generalEnd,
+      0,
+      RESOURCE_PARSER_LINE
+    );
+  }
+}
+
 if (Number($resourceType) !== 0) {
   $done($resource);
 } else {
@@ -51,6 +111,8 @@ if (Number($resourceType) !== 0) {
   const eol = config.includes("\r\n") ? "\r\n" : "\n";
 
   let lines = config.split(/\r?\n/);
+
+  ensureResourceParser(lines);
 
   let pluginStart = lines.findIndex(
     line => /^\s*\[Plugin\]\s*$/i.test(line)
