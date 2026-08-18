@@ -1,0 +1,9 @@
+#!name=机场配置保留我的插件
+#!desc=更新完整配置订阅后自动补回自定义插件
+#!author=ivansnow02
+#!tag=解析器,配置
+#!loon_version=3.5.0(969)
+#!type=parser
+
+[Script]
+generic script-path=https://raw.githubusercontent.com/ivansnow02/loon-config/main/parser/keep_plugins.js,tag=保留我的插件,timeout=10
